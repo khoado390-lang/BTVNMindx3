@@ -1,0 +1,57 @@
+import express from "express";
+import mongoose from "mongoose";
+
+import UsersModel from "./model/users.js";
+
+import CustomerModel from "./model/customer.js";
+
+import customerController from "./controller/customers.js";
+
+import userController from "./controller/users.js";
+
+import userRouter from "./routers/users.js";
+
+import customerRouter from "./routers/customers.js";
+
+import orderRouter from "./routers/orders.js";
+
+import productRouter from "./routers/products.js";
+
+
+//   local db
+const url_db = "mongodb://localhost:27017/fullstack-web";
+
+const app = express();
+
+app.use(express.json());
+
+function myLogger(req, res, next) {
+  console.log(`Received request for: ${req.url}`);
+  next(); // Để middleware tiếp theo hoặc xử lý route chính tiếp tục được gọi
+}
+
+app.use(myLogger);
+
+// all route customer
+app.use("/customers", customerRouter);
+
+// get all users
+app.use("/users", userRouter);
+
+app.use("/orders", orderRouter);
+
+app.use("/products", productRouter);
+
+
+mongoose
+  .connect(url_db)
+  .then(() => {
+    console.log("Connected to MongoDB");
+
+    app.listen(8080, () => {
+      console.log("Server is running!");
+    });
+  })
+  .catch((error) => {
+    console.log(error);
+  });
